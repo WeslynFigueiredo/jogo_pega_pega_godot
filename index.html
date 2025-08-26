@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tutorial: Jogo de Pega-Pega com Godot</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .tab-btn.active {
+            background-color: #003463;
+            color: white;
+            font-weight: 600;
+        }
+        .code-block {
+            position: relative;
+        }
+        .copy-btn {
+            position: absolute;
+            top: 0.75rem;
+            right: 0.75rem;
+            background-color: #003463;
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 0.375rem;
+            font-size: 0.875rem;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        .copy-btn:hover {
+            background-color: #014c8d;
+        }
+        .content-section {
+            display: none;
+        }
+        .content-section.active {
+            display: block;
+        }
+        .image-zoom-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.9);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        .image-zoom-overlay.visible {
+            display: flex;
+        }
+        .image-zoom-overlay img {
+            max-width: 90%;
+            max-height: 90%;
+            border-radius: 0.5rem;
+        }
+        .image-container img {
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        .image-container img:hover {
+            transform: scale(1.02);
+        }
+    </style>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="bg-stone-50 text-stone-800">
+
+    <div class="w-full h-[60px] relative bg-[#003463]">
+        <div class="absolute inset-0 flex items-center justify-between container mx-auto px-4">
+            <div class="flex items-center">
+                <div class="text-white text-sm">Serviço Nacional de Aprendizagem Industrial</div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="container mx-auto max-w-7xl p-4 sm:p-6 lg:p-8">
+        <header class="text-center mb-10">
+            <h1 class="text-3xl sm:text-4xl font-bold text-sky-800">Tutorial: Jogo de Pega-Pega</h1>
+            <p class="mt-2 text-lg text-stone-600">Um guia completo para criar um jogo de perseguição simples no Godot 4.</p>
+        </header>
+
+        <nav id="tab-navigation" class="flex flex-wrap justify-center gap-2 sm:gap-4 mb-8">
+            <button data-tab="1" class="tab-btn active px-4 py-2 rounded-md bg-white shadow-sm hover:bg-stone-200 transition-colors">1. Configurações</button>
+            <button data-tab="2" class="tab-btn px-4 py-2 rounded-md bg-white shadow-sm hover:bg-stone-200 transition-colors">2. Cena e Jogador</button>
+            <button data-tab="3" class="tab-btn px-4 py-2 rounded-md bg-white shadow-sm hover:bg-stone-200 transition-colors">3. O Inimigo</button>
+            <button data-tab="4" class="tab-btn px-4 py-2 rounded-md bg-white shadow-sm hover:bg-stone-200 transition-colors">4. Lógica de Jogo</button>
+        </nav>
+
+        <main id="content-container" class="bg-white p-6 sm:p-8 rounded-xl shadow-lg">
+            <section id="tab-content-1" class="content-section active">
+                <div class="prose max-w-none">
+                    <h2 class="text-2xl font-semibold text-sky-700 mb-4">Passo 1: Configuração Inicial do Projeto</h2>
+                    <p class="mb-6">Antes de começar a criar as cenas, vamos configurar o projeto para garantir que o jogo funcione como esperado.</p>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                        <div>
+                            <h3 class="text-xl font-medium mb-3">a. Definir o Tamanho da Tela</h3>
+                            <ul class="list-disc list-inside space-y-2">
+                                <li>Vá em <strong>Projeto > Configurações do Projeto > Janela</strong>.</li>
+                                <li>Em <strong>Tamanho</strong>, defina `Viewport Largura` para **1152** e `Viewport Altura` para **648**.</li>
+                                <p class="mt-2">Esta resolução se adapta bem à maioria dos monitores e facilita os cálculos de posicionamento.</p>
+                            </ul>
+                            <div class="image-container">
+                                <video src="passo1.mp4" controls class="rounded-lg shadow-md my-4"></video>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <section id="tab-content-2" class="content-section">
+                <div class="prose max-w-none">
+                    <h2 class="text-2xl font-semibold text-sky-700 mb-4">Passo 2: A Cena e o Jogador</h2>
+                    <p class="mb-6">Neste passo, criaremos a cena principal do jogo e o seu personagem.</p>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                        <div>
+                            <h3 class="text-xl font-medium mb-3">a. Criar a Cena Principal</h3>
+                            <ul class="list-disc list-inside space-y-2">
+                                <li>Crie uma nova cena 2D com um nó **`Node2D`** como raiz. Salve como **`main_game.tscn`**.</li>
+                                <li>Adicione um nó **`Label`** como filho do `Node2D` e o nomeie **`ScoreLabel`**. Posicione-o no canto superior esquerdo para a pontuação.</li>
+                            </ul>
+                            <div class="image-container">
+                                <video src="passo2a.mp4" controls class="rounded-lg shadow-md my-4"></video>
+                            </div>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-medium mb-3">b. Criar o Personagem</h3>
+                            <ul class="list-disc list-inside space-y-2">
+                                <li>Crie uma nova cena 2D com um nó **`CharacterBody2D`** como raiz. Nomeie-o **`Personagem`**.</li>
+                                <li>Adicione um **`ColorRect`** (azul) e um **`CollisionShape2D`** como filhos.</li>
+                            </ul>
+                            <p class="mt-2">O <strong>`CharacterBody2D`</strong> é ideal para personagens que se movem, pois ele lida com a física do movimento e as colisões. O **`ColorRect`** será o visual do seu personagem e o **`CollisionShape2D`** é o que o motor de física usa para detectar colisões.</p>
+                            <div class="code-block mt-4">
+                                <p class="text-sm font-semibold mb-2 text-stone-600">Script do Personagem (`Personagem.gd`)</p>
+                                <button class="copy-btn">Copiar</button>
+                                <pre class="bg-gray-900 text-white p-4 rounded-lg overflow-x-auto"><code class="language-gdscript"># Personagem.gd
+extends CharacterBody2D
+
+var velocidade = 400
+
+func _physics_process(delta):
+    # Pega o vetor de input para as direções
+    var direcao = Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
+    # Multiplica o vetor de direção pela velocidade para obter o vetor de velocidade
+    velocity = direcao * velocidade
+    # Move o corpo e detecta colisões
+    move_and_slide()
+</code></pre>
+<div class="image-container">
+                                <video src="passo2a.mp4" controls class="rounded-lg shadow-md my-4"></video>
+                            </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <section id="tab-content-3" class="content-section">
+                <div class="prose max-w-none">
+                    <h2 class="text-2xl font-semibold text-sky-700 mb-4">Passo 3: O Inimigo</h2>
+                    <p class="mb-6">O inimigo será o objeto que você precisa tocar. Ele irá reagir às colisões com o jogador.</p>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                        <div>
+                            <h3 class="text-xl font-medium mb-3">a. Criar o Inimigo</h3>
+                            <ul class="list-disc list-inside space-y-2">
+                                <li>Crie uma nova cena 2D com um nó **`Area2D`** como raiz. Nomeie-o **`Inimigo`**.</li>
+                                <li>Adicione um **`ColorRect`** (vermelho) e um **`CollisionShape2D`** como filhos.</li>
+                            </ul>
+                            <p class="mt-2">O nó **`Area2D`** é perfeito para o inimigo, pois ele detecta colisões (como um sensor) sem impedir a passagem do personagem.</p>
+                             <div class="image-container">
+                                <video src="passo3a.mp4" controls class="rounded-lg shadow-md my-4"></video>
+                            </div>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-medium mb-3">b. Ajustar o Ponto de Origem</h3>
+                            <p>Para garantir que o ponto de origem do seu inimigo esteja no canto superior esquerdo e os cálculos de teleportação funcionem, siga esta configuração:</p>
+                            <ul class="list-disc list-inside space-y-2">
+                                <li>No `ColorRect`, defina a **Position** como **(0, 0)** e o **Size** para **(64, 64)**.</li>
+                                <li>No `CollisionShape2D`, defina a **Position** como **(32, 32)** (metade do tamanho) e a **Shape** para `RectangleShape2D` com **Extents (32, 32)**.</li>
+                            </ul>
+                             <div class="image-container">
+                                <video src="passo3b.mp4" controls class="rounded-lg shadow-md my-4"></video>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <section id="tab-content-4" class="content-section">
+                <div class="prose max-w-none">
+                    <h2 class="text-2xl font-semibold text-sky-700 mb-4">Passo 4: A Lógica do Jogo</h2>
+                    <p class="mb-6">Agora, vamos adicionar a lógica principal ao script do `Inimigo`. Ele irá gerenciar a pontuação e o teletransporte do inimigo para uma nova posição na tela quando ele for tocado.</p>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                        <div>
+                            <h3 class="text-xl font-medium mb-3">a. Conectar o Sinal</h3>
+                            <ul class="list-disc list-inside space-y-2">
+                                <li>Selecione o nó `Inimigo` na sua cena principal.</li>
+                                <li>No painel **Nó**, conecte o sinal **`body_entered(body: Node)`** ao seu script.</li>
+                            </ul>
+                             <div class="image-container">
+                                <video src="passo4.mp4" controls class="rounded-lg shadow-md my-4"></video>
+                            </div>
+                            <h3 class="text-xl font-medium mt-6 mb-3">b. Lógica de Pontuação e Teletransporte</h3>
+                            <ul class="list-disc list-inside space-y-2">
+                                <li>No script **`Inimigo.gd`**, adicione o código completo abaixo.</li>
+                                <li>Ele irá aumentar a pontuação e mover o inimigo para um local aleatório, garantindo que ele fique sempre dentro da tela.</li>
+                            </ul>
+                        </div>
+                        <div class="code-block">
+                            <p class="text-sm font-semibold mb-2 text-stone-600">Script Completo do Inimigo (`Inimigo.gd`)</p>
+                            <button class="copy-btn">Copiar</button>
+                            <pre class="bg-gray-900 text-white p-4 rounded-lg overflow-x-auto"><code class="language-gdscript"># Inimigo.gd
+
+extends Area2D
+
+var score = 0
+@onready var score_label = $"../ScoreLabel"
+@onready var inimigo_half_size = $CollisionShape2D.shape.extents
+
+func _on_body_entered(body):
+	if body.name == "Personagem":
+		score += 1
+		score_label.text = "Pontuação: " + str(score)
+		
+		var vp_size = get_viewport_rect().size
+		
+		var min = inimigo_half_size
+		var max = vp_size - inimigo_half_size
+		
+		global_position = Vector2(randf_range(min.x, max.x), randf_range(min.y, max.y))
+
+
+</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+        
+        <div class="w-full h-4 mt-8" style="background-color: #FF6600;"></div>
+    </div>
+    
+    <div id="image-zoom-overlay" class="image-zoom-overlay">
+        <img id="image-zoom-display" src="" alt="Imagem ampliada">
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const tabButtons = document.querySelectorAll('.tab-btn');
+            const contentSections = document.querySelectorAll('.content-section');
+            const copyButtons = document.querySelectorAll('.copy-btn');
+            const zoomOverlay = document.getElementById('image-zoom-overlay');
+            const zoomImage = document.getElementById('image-zoom-display');
+            
+            zoomOverlay.addEventListener('click', () => {
+                zoomOverlay.classList.remove('visible');
+            });
+
+            const totalSteps = 4;
+            let currentStep = 1;
+
+            function showStep(step) {
+                tabButtons.forEach(btn => btn.classList.remove('active'));
+                const activeButton = document.querySelector(`[data-tab="${step}"]`);
+                if (activeButton) {
+                    activeButton.classList.add('active');
+                }
+
+                contentSections.forEach(section => {
+                    section.classList.remove('active');
+                });
+                const activeSection = document.getElementById(`tab-content-${step}`);
+                if (activeSection) {
+                    activeSection.classList.add('active');
+                }
+                currentStep = step;
+            }
+
+            tabButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    showStep(parseInt(button.dataset.tab));
+                });
+            });
+
+            const nextButton = document.createElement('button');
+            nextButton.textContent = 'Próximo Passo >>';
+            nextButton.className = 'px-4 py-2 mt-4 rounded-md bg-[#003463] text-white shadow-sm hover:bg-[#014c8d] transition-colors';
+            
+            const prevButton = document.createElement('button');
+            prevButton.textContent = '<< Passo Anterior';
+            prevButton.className = 'px-4 py-2 mt-4 rounded-md bg-stone-200 text-stone-800 shadow-sm hover:bg-stone-300 transition-colors mr-2';
+
+            const buttonContainer = document.createElement('div');
+            buttonContainer.className = 'flex justify-between mt-6';
+            buttonContainer.appendChild(prevButton);
+            buttonContainer.appendChild(nextButton);
+            document.querySelector('main').appendChild(buttonContainer);
+
+            nextButton.addEventListener('click', () => {
+                if (currentStep < totalSteps) {
+                    showStep(currentStep + 1);
+                }
+            });
+
+            prevButton.addEventListener('click', () => {
+                if (currentStep > 1) {
+                    showStep(currentStep - 1);
+                }
+            });
+            
+            showStep(1);
+
+            copyButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    const pre = button.nextElementSibling;
+                    const code = pre.querySelector('code');
+                    const textToCopy = code.innerText;
+
+                    navigator.clipboard.writeText(textToCopy).then(() => {
+                        const originalText = button.innerText;
+                        button.innerText = 'Copiado!';
+                        setTimeout(() => {
+                            button.innerText = originalText;
+                        }, 2000);
+                    }).catch(err => {
+                        console.error('Falha ao copiar texto: ', err);
+                    });
+                });
+            });
+        });
+    </script>
+</body>
+</html>
