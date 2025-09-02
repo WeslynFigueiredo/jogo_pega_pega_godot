@@ -4,15 +4,23 @@ Este repositório contém um **tutorial completo, passo a passo**, para a criaç
 
 ---
 
+### 🌐 Acesse o Tutorial Online
+
+Clique no link abaixo para acessar a página interativa do tutorial diretamente no seu navegador:
+
+[**🎮 Acesse o Tutorial Completo Aqui**](https://weslynfigueiredo.github.io/jogo_pega_pega_godot/)
+
+---
+
 ### 🚀 Sobre o Projeto
 
 Este projeto foi desenvolvido como um guia prático e introdutório para auxiliar novos desenvolvedores a criarem seu primeiro jogo. O foco é na simplicidade e na compreensão das funcionalidades básicas da Godot Engine e da lógica de programação em GDScript.
 
 ---
 
-### 📚 Como Usar o Tutorial
+### 📚 Como Usar o Tutorial (Localmente)
 
-O tutorial principal é uma **página web interativa** que você pode acessar facilmente.
+Você pode acessar o guia diretamente pelo navegador, seguindo os passos abaixo:
 
 1.  Clique no arquivo **`index.html`** neste repositório.
 2.  Em seguida, clique em **"View raw"** para abrir o guia no seu navegador.
@@ -43,4 +51,4 @@ O tutorial é dividido em 4 etapas claras e objetivas:
 
 ### 🎓 Créditos
 
-Este guia foi criado como parte de um material didático para o **Alunos que estão desenvolvendo Jogos Digitais**.
+Este guia foi criado como parte de um material didático para o **Alunos iniciando no desenvolvimento de Jogos Digitais**.
